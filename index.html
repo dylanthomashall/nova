@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nova">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>Nova</title>
+<style>
+body{font:17px -apple-system,system-ui;background:#f2f2f7;color:#1c1c1e;margin:0;padding:calc(env(safe-area-inset-top) + 20px) 18px 40px}
+h1{font-size:30px;margin:0 0 14px}.card{background:rgba(255,255,255,.75);backdrop-filter:blur(20px);border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+button{font:600 17px -apple-system;background:#0a84ff;color:#fff;border:0;border-radius:12px;padding:13px 18px;width:100%;margin-top:8px}
+.t{font-weight:600}.when{color:#8e8e93;font-size:13px}.hide{display:none}ol{padding-left:20px}
+</style></head><body>
+<h1>Nova</h1>
+<div id="install" class="card hide"><div class="t">Add Nova to your Home Screen first</div>
+<ol><li>Tap the Share button at the bottom of Safari (square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Nova from your Home Screen and come back to this page.</li></ol></div>
+<div id="enable" class="card hide"><div class="t">Turn on notifications</div><p>Tap below and choose Allow.</p><button id="on">Turn on notifications</button></div>
+<div id="code" class="card hide"><div class="t">Last step: give the Mac your phone's address</div>
+<p>Tap Copy, then tell Nova on the control page it's done. The Mac reads it from the shared clipboard. Nothing else is shared.</p>
+<button id="copy">Copy setup code</button><p id="copied" class="when"></p></div>
+<div id="list"></div>
+<script>
+const KEY = "BGPjvy3gZ7WxYmVYKmt0EwYU-uk0yE_sUTegBbe_9vXyUKJTq088ArU6rdXXmI5AejVTSc4glO-mYoU2mH14CLI";
+const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+const show = id => document.getElementById(id).classList.remove("hide");
+function u8(s){s=s.replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+let setup = "";
+async function main(){
+  if(!standalone){show("install");return;}
+  const reg = await navigator.serviceWorker.register("sw.js");
+  const sub = await reg.pushManager.getSubscription();
+  if(!sub || Notification.permission!=="granted") show("enable"); else { setup = JSON.stringify(Object.assign(sub.toJSON(),{sub: location.origin + location.pathname})); show("code"); }
+  const r = await (await caches.open("nova-alerts")).match("log");
+  const log = r ? await r.json() : [];
+  document.getElementById("list").innerHTML = log.map(m => '<div class="card"><div class="t"></div><div></div><div class="when"></div></div>').join("");
+  [...document.querySelectorAll("#list .card")].forEach((c,i)=>{c.children[0].textContent=log[i].title;c.children[1].textContent=log[i].body;c.children[2].textContent=new Date(log[i].at).toLocaleString();});
+  if(!log.length && sub) document.getElementById("list").innerHTML='<div class="card when">No alerts yet.</div>';
+}
+document.getElementById("on").onclick = async () => {
+  if(await Notification.requestPermission()!=="granted") return alert("Notifications were not allowed. Settings, Notifications, Nova, Allow.");
+  const reg = await navigator.serviceWorker.ready;
+  const sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:u8(KEY)});
+  setup = JSON.stringify(Object.assign(sub.toJSON(),{sub: location.origin + location.pathname}));
+  document.getElementById("enable").classList.add("hide"); show("code");
+};
+document.getElementById("copy").onclick = async () => { await navigator.clipboard.writeText("NOVA-SETUP " + setup); document.getElementById("copied").textContent = "Copied. Now tell Nova on the control page."; };
+main();
+</script></body></html>
