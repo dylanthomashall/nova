@@ -12,7 +12,15 @@ self.addEventListener("push", e => {
     await self.registration.showNotification(m.title, {body: m.body, tag: m.tag || m.at, data: m});
   })());
 });
+// Tapping an approval alert opens its approve page (job J-20261215-sv9h, his pick 16/12/2026 "Finish Nova web push").
+// Only links on the approvals page's own address are ever opened; anything else opens the Nova app as before.
+const APPROVALS = "https://approvals.nova-1a554c.workers.dev/a/";
 self.addEventListener("notificationclick", e => {
   e.notification.close();
+  const u = (e.notification.data || {}).url || "";
+  if (typeof u === "string" && u.startsWith(APPROVALS) && /^[A-Za-z0-9_-]{16,64}$/.test(u.slice(APPROVALS.length))) {
+    e.waitUntil(clients.openWindow(u));
+    return;
+  }
   e.waitUntil(clients.matchAll({type: "window"}).then(ws => ws.length ? ws[0].focus() : clients.openWindow("./")));
 });
