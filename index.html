@@ -2,20 +2,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nova">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>Nova</title>
+<!-- Source page. The published copy is made by build-webapp.py, which adds the shared glass look (Admin/Page style standard.md). -->
 <style>
-body{font:17px -apple-system,system-ui;background:#f2f2f7;color:#1c1c1e;margin:0;padding:calc(env(safe-area-inset-top) + 20px) 18px 40px}
-h1{font-size:30px;margin:0 0 14px}.card{background:rgba(255,255,255,.75);backdrop-filter:blur(20px);border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-button{font:600 17px -apple-system;background:#0a84ff;color:#fff;border:0;border-radius:12px;padding:13px 18px;width:100%;margin-top:8px}
-.t{font-weight:600}.when{color:#8e8e93;font-size:13px}.hide{display:none}ol{padding-left:20px}
-</style></head><body>
-<h1>Nova</h1>
+body{font:17px/1.4 -apple-system,system-ui;color:var(--tx);margin:0;padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 90px)!important}
+header{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:0 0 14px}h1{font-size:30px;margin:0}
+.card{padding:14px 18px;margin:12px 0;overflow-wrap:anywhere}
+button{font:600 17px -apple-system,system-ui;background:#0071e3;color:#fff;border:0;border-radius:999px;padding:13px 18px;width:100%;margin-top:8px;cursor:pointer}
+button:focus-visible{outline:3px solid #0071e3;outline-offset:2px}
+#clear{width:auto;margin:0;min-height:44px;padding:0 18px;color:var(--tx);text-shadow:none}
+.a{display:flex;align-items:flex-start;gap:6px;padding-right:8px}.a>div{flex:1;min-width:0}
+.a button{flex:none;width:44px;height:44px;margin:-6px 0 0;padding:0;background:none;color:var(--tx);font-size:24px;font-weight:400;line-height:1}
+/* A phone shows a narrow slice of each painting, often its darkest part, so the light panels are milkier here than the shared 6% (seen in test screenshots, 26/12/2026). */
+@media(prefers-color-scheme:light){:root{--card:rgba(255,255,255,.5)!important}}
+#gcred{box-sizing:border-box}#note{color:var(--tx)}
+.t{font-weight:600}.when{color:var(--mut);font-size:13px}.hide{display:none!important}ol{padding-left:20px}
+</style><style id="glass">
+:root{--ff:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif;
+--g1:#cfe0ff;--g2:#f3d9f5;--g3:#d3f2ea;--bg:transparent;--card:rgba(255,255,255,.06);--gsheen:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.04) 45%,rgba(255,255,255,.14));--gblur:blur(14px) saturate(180%) brightness(1.12);--gsh:0 12px 40px rgba(0,0,0,.16),inset 0 0 24px rgba(255,255,255,.18);--sh:var(--gsh);--bd:transparent;--gbd:transparent;--line:rgba(255,255,255,.45);--track:rgba(255,255,255,.3);--gsolid:#fff;--btn:rgba(255,255,255,.22);--btn-h:rgba(255,255,255,.4);--field:rgba(255,255,255,.35);--tx:#111114;--mut:rgba(20,20,28,.74);--ink:#111114;--ink2:rgba(20,20,28,.84);--muted:rgba(20,20,28,.74);--faint:rgba(20,20,28,.62);--ghalo:rgba(255,255,255,.85);--gwash:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 40%,rgba(0,0,0,.10))}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#101a3a;--g2:#26123a;--g3:#08272a;--card:rgba(22,22,26,.52);--gsheen:linear-gradient(transparent,transparent);--gblur:blur(26px) saturate(165%);--gsh:0 12px 40px rgba(0,0,0,.28),inset 0 0 24px rgba(255,255,255,.05);--sh:var(--gsh);--bd:transparent;--gbd:transparent;--line:rgba(255,255,255,.12);--track:rgba(255,255,255,.12);--btn:rgba(255,255,255,.12);--btn-h:rgba(255,255,255,.22);--gsolid:#1c1c1e;--field:rgba(0,0,0,.3);--tx:#f5f5f7;--mut:rgba(235,235,245,.7);--ink:#f5f5f7;--ink2:rgba(235,235,245,.84);--muted:rgba(235,235,245,.7);--faint:rgba(235,235,245,.58);--ghalo:rgba(0,0,0,.8);--gwash:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.12) 40%,rgba(0,0,0,.38))}}
+:root[data-theme="dark"]{--g1:#101a3a;--g2:#26123a;--g3:#08272a;--card:rgba(22,22,26,.52);--gsheen:linear-gradient(transparent,transparent);--gblur:blur(26px) saturate(165%);--gsh:0 12px 40px rgba(0,0,0,.28),inset 0 0 24px rgba(255,255,255,.05);--sh:var(--gsh);--bd:transparent;--gbd:transparent;--line:rgba(255,255,255,.12);--track:rgba(255,255,255,.12);--btn:rgba(255,255,255,.12);--btn-h:rgba(255,255,255,.22);--gsolid:#1c1c1e;--field:rgba(0,0,0,.3);--tx:#f5f5f7;--mut:rgba(235,235,245,.7);--ink:#f5f5f7;--ink2:rgba(235,235,245,.84);--muted:rgba(235,235,245,.7);--faint:rgba(235,235,245,.58);--ghalo:rgba(0,0,0,.8);--gwash:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.12) 40%,rgba(0,0,0,.38))}
+body{background:var(--g1)!important;font-family:var(--ff)!important;-webkit-font-smoothing:antialiased;min-height:100vh;padding-bottom:56px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:radial-gradient(60% 50% at 12% 8%,var(--g2),transparent 70%),radial-gradient(55% 45% at 92% 18%,var(--g3),transparent 70%),
+radial-gradient(70% 55% at 50% 100%,var(--g1),transparent 75%),linear-gradient(160deg,var(--g1),var(--g2) 55%,var(--g3))}
+#gart{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#gart i{position:absolute;inset:0;background:center/cover no-repeat;transform:scale(1.12);opacity:0;transition:opacity .8s ease}
+#gart i.on{opacity:1}
+#gart::after{content:"";position:absolute;inset:0;background:var(--gwash)}
+.c,.card,.verdict,main.glassdoc,#gcred{background:var(--gsheen),var(--card)!important;-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);
+border:0!important;border-color:transparent!important;border-radius:24px!important;box-shadow:var(--gsh)!important}
+#gcred{position:fixed;left:max(12px,env(safe-area-inset-left,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;
+max-width:calc(100% - 24px);padding:7px 14px;border-radius:16px!important;font:12px/1.35 var(--ff);color:var(--tx)}
+#gcred:empty{display:none}
+main.glassdoc{margin:24px auto 48px!important;padding:22px 22px 30px!important}
+h1{letter-spacing:-.02em}
+/* text that sits outside any panel (page titles, the control page header) gets a soft halo so it reads on any painting */
+body>h1,main>h1,.hd,.hd *,header,header *{text-shadow:0 0 14px var(--ghalo),0 0 4px var(--ghalo)}
+#tip{color:#fff!important;background:rgba(28,28,30,.85)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+@media(max-width:760px){main.glassdoc{margin:12px 12px 32px!important;padding:16px!important}}
+@media(prefers-reduced-motion:reduce){#gart i{transition:none}}
+@media(prefers-reduced-transparency:reduce){.c,.card,.verdict,main.glassdoc,#gcred{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--gsolid)!important}}
+</style></head><body><div id="gart" aria-hidden="true"></div><div id="gcred"></div>
+<header><h1>Nova</h1><button id="clear" class="c hide">Clear all</button></header>
 <div id="install" class="card hide"><div class="t">Add Nova to your Home Screen first</div>
 <ol><li>Tap the Share button at the bottom of Safari (square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Nova from your Home Screen and come back to this page.</li></ol></div>
 <div id="enable" class="card hide"><div class="t">Turn on notifications</div><p>Tap below and choose Allow.</p><button id="on">Turn on notifications</button></div>
+<div id="note" class="card when hide" role="status"></div>
+<div id="list"></div>
 <div id="code" class="card hide"><div class="t">Last step: give the Mac your phone's address</div>
 <p>Tap Copy, then tell Nova on the control page it's done. The Mac reads it from the shared clipboard. Nothing else is shared.</p>
 <button id="copy">Copy setup code</button><p id="copied" class="when"></p></div>
-<div id="list"></div>
 <script>
 const KEY = "BGPjvy3gZ7WxYmVYKmt0EwYU-uk0yE_sUTegBbe_9vXyUKJTq088ArU6rdXXmI5AejVTSc4glO-mYoU2mH14CLI";
 const standalone = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
@@ -27,12 +63,50 @@ async function main(){
   const reg = await navigator.serviceWorker.register("sw.js");
   const sub = await reg.pushManager.getSubscription();
   if(!sub || Notification.permission!=="granted") show("enable"); else { setup = JSON.stringify(Object.assign(sub.toJSON(),{sub: location.origin + location.pathname})); show("code"); }
-  const r = await (await caches.open("nova-alerts")).match("log");
-  const log = r ? await r.json() : [];
-  document.getElementById("list").innerHTML = log.map(m => '<div class="card"><div class="t"></div><div></div><div class="when"></div></div>').join("");
-  [...document.querySelectorAll("#list .card")].forEach((c,i)=>{c.children[0].textContent=log[i].title;c.children[1].textContent=log[i].body;c.children[2].textContent=new Date(log[i].at).toLocaleString();});
-  if(!log.length && sub) document.getElementById("list").innerHTML='<div class="card when">No alerts yet.</div>';
+  subscribed = !!sub;
+  await draw();
 }
+// Clearing alerts (job J-20261226-o7uj, his picks 26/12/2026: Clear all plus an x on each; the pop-up goes too; Clear all
+// skips an approval alert under 15 minutes old). It only removes alerts from this phone: it never opens, approves or refuses anything.
+const APPROVALS = "https://approvals.nova-1a554c.workers.dev/a/", LIVE = 15 * 60 * 1000;   // LIVE matches TTL in passkey_bridge.py
+const waiting = m => typeof m.url === "string" && m.url.startsWith(APPROVALS) && Date.now() - Date.parse(m.at) < LIVE;
+const locked = f => navigator.locks ? navigator.locks.request("nova-log", f) : f();   // the service worker takes the same lock
+const read = async () => { const r = await (await caches.open("nova-alerts")).match("log"); return r ? r.json() : []; };
+let subscribed = false, shown = [];
+function note(text){const n=document.getElementById("note");n.textContent=text;n.classList.toggle("hide",!text);}
+async function draw(){
+  shown = await read();
+  const list = document.getElementById("list"); list.textContent = "";
+  for(const m of shown){
+    const card=document.createElement("div"), words=document.createElement("div"), x=document.createElement("button");
+    card.className="card a";
+    for(const [cls,text] of [["t",m.title],["",m.body],["when",new Date(m.at).toLocaleString()]]){const d=document.createElement("div");d.className=cls;d.textContent=text;words.append(d);}
+    x.textContent="\u00d7"; x.setAttribute("aria-label","Clear: "+m.title); x.onclick=()=>clearAlerts([m.at]);
+    card.append(words,x); list.append(card);
+  }
+  document.getElementById("clear").classList.toggle("hide",!shown.length);
+  if(!shown.length && subscribed){const d=document.createElement("div");d.className="card when";d.textContent="No alerts.";list.append(d);}
+}
+async function clearAlerts(ats){   // only the alerts named, so one that lands while he taps is kept
+  const gone = new Set(ats);
+  await locked(async () => {
+    const left = (await read()).filter(m => !gone.has(m.at));
+    await (await caches.open("nova-alerts")).put("log", new Response(JSON.stringify(left)));
+  });
+  note(""); await draw();
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    for(const n of await reg.getNotifications()) if(gone.has((n.data||{}).at) || gone.has(n.tag)) n.close();
+  } catch(_) {}
+}
+document.getElementById("clear").onclick = async () => {
+  const kept = shown.filter(waiting);
+  await clearAlerts(shown.filter(m => !kept.includes(m)).map(m => m.at));
+  if(kept.length) note(kept.length===1 ? "Kept 1 approval, because it may still need your Face ID. Tap its \u00d7 to clear it anyway."
+                                      : "Kept "+kept.length+" approvals, because they may still need your Face ID. Tap \u00d7 to clear one anyway.");
+};
+navigator.serviceWorker && navigator.serviceWorker.addEventListener("message", e => { if(e.data==="nova-alert") draw(); });
+document.addEventListener("visibilitychange", () => { if(standalone && !document.hidden) draw(); });
 document.getElementById("on").onclick = async () => {
   if(await Notification.requestPermission()!=="granted") return alert("Notifications were not allowed. Settings, Notifications, Nova, Allow.");
   const reg = await navigator.serviceWorker.ready;
@@ -42,4 +116,4 @@ document.getElementById("on").onclick = async () => {
 };
 document.getElementById("copy").onclick = async () => { await navigator.clipboard.writeText("NOVA-SETUP " + setup); document.getElementById("copied").textContent = "Copied. Now tell Nova on the control page."; };
 main();
-</script></body></html>
+</script><script>(function(){var A=[["435809", "The Harvesters", "Pieter Bruegel the Elder", "1565", "light"], ["437272", "The Resurrection", "Perugino", "1497–1507", "light"], ["435848", "The Birth of the Virgin", "Fra Carnevale", "1467", "light"], ["436966", "The Adoration of the Shepherds", "Andrea Mantegna", "after 1450", "light"], ["436101", "The Rest on the Flight into Egypt", "Gerard David", "c. 1512–15", "light"], ["437490", "The Annunciation", "Hans Memling", "c. 1465–70", "light"], ["435728", "The Last Communion of Saint Jerome", "Botticelli", "early 1490s", "light"], ["437283", "A Hunting Scene", "Piero di Cosimo", "c. 1494–1500", "dark"], ["437826", "Venus and Adonis", "Titian", "1550s", "dark"], ["435851", "The Meditation on the Passion", "Vittore Carpaccio", "c. 1490", "dark"], ["436918", "Venus and Cupid", "Lorenzo Lotto", "1520s", "dark"], ["436575", "View of Toledo", "El Greco", "c. 1599–1600", "dark"], ["435844", "The Musicians", "Caravaggio", "1597", "dark"]],B="art/";var r=document.documentElement,q=matchMedia('(prefers-color-scheme: dark)'),g=document.getElementById('gart'),c=document.getElementById('gcred');if(!g||!c)return;function dark(){var t=r.getAttribute('data-theme');return t?t==='dark':q.matches}function pick(){var dk=dark(),P=A.filter(function(w){return w[4]===(dk?'dark':'light')}),k='gart-'+(dk?'d':'l')+'-'+location.pathname,w=null;try{var s=sessionStorage.getItem(k);w=P.filter(function(x){return x[0]===s})[0]||null}catch(e){}if(!w){w=P[Math.floor(Math.random()*P.length)];try{sessionStorage.setItem(k,w[0])}catch(e){}}if(!w)return;var i=document.createElement('i'),m=new Image();m.onload=function(){i.style.backgroundImage='url('+m.src+')';g.appendChild(i);requestAnimationFrame(function(){[].forEach.call(g.children,function(o){if(o!==i)g.removeChild(o)});i.className='on'});var b=document.createElement('b');b.textContent=w[2]+', '+w[1];c.textContent='';c.append(b,document.createTextNode(', '+w[3]+'. The Met, public domain.'))};m.src=B+w[0]+'.jpg'}pick();try{q.addEventListener('change',pick)}catch(e){}})()</script></body></html>
