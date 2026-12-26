@@ -15,6 +15,10 @@ self.addEventListener("push", e => {
         log.unshift(m); await c.put("log", new Response(JSON.stringify(log.slice(0, 30))));
       });
     } catch (_) {}   // the pop-up must still show: iPhone switches off apps that take an alert and show nothing
+    try {   // an alert got here, so the Mac has this phone's address: the page can hide its setup box (J-20261226-o7uj)
+      const s = await self.registration.pushManager.getSubscription();
+      if (s) await (await caches.open("nova-alerts")).put("linked", new Response(s.endpoint));
+    } catch (_) {}
     await self.registration.showNotification(m.title, {body: m.body, tag: m.tag || m.at, data: m});
     for (const w of await clients.matchAll({type: "window", includeUncontrolled: true})) w.postMessage("nova-alert");
   })());
